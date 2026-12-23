@@ -18,20 +18,10 @@ var t = 8, n = "[data-hui-combobox-option]", r = `${n}, [data-hui-combobox-custo
 function a(e) {
 	return `hui-combobox-${e}-${++i}`;
 }
-function o(e, t, n) {
-	return Math.min(Math.max(e, t), n);
-}
-function s(e) {
+function o(e) {
 	return e.toLocaleLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 }
-function c(e) {
-	let [t, n] = (e || "bottom start").trim().toLowerCase().split(/\s+/);
-	return {
-		side: t === "top" ? "top" : "bottom",
-		align: n === "start" || n === "end" ? n : "center"
-	};
-}
-function l() {
+function s() {
 	let e = window.visualViewport;
 	return e && e.width > 0 && e.height > 0 ? {
 		top: e.offsetTop,
@@ -45,46 +35,49 @@ function l() {
 		bottom: window.innerHeight
 	};
 }
-function u(e) {
+function c(e) {
 	let t = e.parentElement;
 	if (!t) return {
 		x: 0,
 		y: 0
 	};
 	let n = Array.from(t.children).find((e) => e.hasAttribute("data-hui-combobox-probe"));
-	n || (n = document.createElement("span"), n.setAttribute("data-hui-combobox-probe", ""), n.setAttribute("aria-hidden", "true"), n.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;", t.insertBefore(n, e));
+	n || ((n = document.createElement("span")).setAttribute("data-hui-combobox-probe", ""), n.setAttribute("aria-hidden", "true"), n.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;", t.insertBefore(n, e));
 	let r = n.getBoundingClientRect();
 	return {
 		x: r.left,
 		y: r.top
 	};
 }
-function d(e, n) {
-	let { side: r, align: i } = c(n.getAttribute("data-hui-combobox-anchor")), a = parseFloat(n.getAttribute("data-hui-combobox-gap") || "4") || 0, s = l(), d = e.getBoundingClientRect();
-	n.style.setProperty("--hui-combobox-anchor-width", `${d.width}px`), n.style.maxWidth = `${Math.max(0, s.right - s.left - 16)}px`, n.style.maxHeight = "";
-	let { width: f, height: p } = n.getBoundingClientRect(), m = s.bottom - d.bottom - a - t, h = d.top - s.top - a - t, g = r === "bottom" ? m : h, _ = g < p && (r === "bottom" ? h : m) > g ? r === "bottom" ? "top" : "bottom" : r, v = Math.max(0, _ === "bottom" ? m : h);
-	p > v && (n.style.maxHeight = `${Math.floor(v)}px`);
-	let y = Math.min(p, v), b = getComputedStyle(e).direction === "rtl", x;
-	x = i === "center" ? d.left + d.width / 2 - f / 2 : i === "start" === b ? d.right - f : d.left, x = o(x, s.left + t, Math.max(s.left + t, s.right - t - f));
-	let S = _ === "bottom" ? d.bottom + a : d.top - a - y, C = u(n);
-	n.style.left = `${Math.round(x - C.x)}px`, n.style.top = `${Math.round(S - C.y)}px`, n.setAttribute("data-placement", _), n.setAttribute("data-align", i);
+function l(e, n) {
+	let { side: r, align: i } = function(e) {
+		let [t, n] = (e || "bottom start").trim().toLowerCase().split(/\s+/);
+		return {
+			side: t === "top" ? "top" : "bottom",
+			align: n === "start" || n === "end" ? n : "center"
+		};
+	}(n.getAttribute("data-hui-combobox-anchor")), a = parseFloat(n.getAttribute("data-hui-combobox-gap") || "4") || 0, o = s(), l = e.getBoundingClientRect();
+	n.style.setProperty("--hui-combobox-anchor-width", `${l.width}px`), n.style.maxWidth = `${Math.max(0, o.right - o.left - 16)}px`, n.style.maxHeight = "";
+	let { width: u, height: d } = n.getBoundingClientRect(), f = o.bottom - l.bottom - a - t, p = l.top - o.top - a - t, m = r === "bottom" ? f : p, h = m < d && (r === "bottom" ? p : f) > m ? r === "bottom" ? "top" : "bottom" : r, g = Math.max(0, h === "bottom" ? f : p);
+	d > g && (n.style.maxHeight = `${Math.floor(g)}px`);
+	let _ = Math.min(d, g), v = getComputedStyle(e).direction === "rtl", y;
+	y = i === "center" ? l.left + l.width / 2 - u / 2 : i === "start" === v ? l.right - u : l.left, y = function(e, t, n) {
+		return Math.min(Math.max(e, t), n);
+	}(y, o.left + t, Math.max(o.left + t, o.right - t - u));
+	let b = h === "bottom" ? l.bottom + a : l.top - a - _, x = c(n);
+	n.style.left = `${Math.round(y - x.x)}px`, n.style.top = `${Math.round(b - x.y)}px`, n.setAttribute("data-placement", h), n.setAttribute("data-align", i);
 }
-function f(e, t) {
+function u(e, t) {
 	return {
 		base: (e.getAttribute(t) || "").split(/\s+/).filter(Boolean),
 		from: (e.getAttribute(`${t}-from`) || "").split(/\s+/).filter(Boolean),
 		to: (e.getAttribute(`${t}-to`) || "").split(/\s+/).filter(Boolean)
 	};
 }
-function p(e, t) {
+function d(e, t) {
 	return e.hasAttribute(t) || e.hasAttribute(`${t}-from`) || e.hasAttribute(`${t}-to`);
 }
-function m() {
-	return new Promise((e) => {
-		requestAnimationFrame(() => requestAnimationFrame(() => e()));
-	});
-}
-function h(e) {
+function f(e) {
 	return new Promise((t) => {
 		let n = getComputedStyle(e), r = (parseFloat(n.transitionDuration || "0") + parseFloat(n.transitionDelay || "0")) * 1e3;
 		if (r <= 0) {
@@ -97,14 +90,16 @@ function h(e) {
 		e.addEventListener("transitionend", a, { once: !0 }), setTimeout(a, r + 50);
 	});
 }
-function g(e, t) {
-	if (!p(e, t)) return Promise.resolve();
-	let { base: n, from: r, to: i } = f(e, t);
-	return n.length === 0 && r.length === 0 && i.length === 0 ? Promise.resolve() : (e.classList.add(...n, ...r), m().then(() => (e.classList.remove(...r), e.classList.add(...i), h(e))).then(() => {
+function p(e, t) {
+	if (!d(e, t)) return Promise.resolve();
+	let { base: n, from: r, to: i } = u(e, t);
+	return n.length === 0 && r.length === 0 && i.length === 0 ? Promise.resolve() : (e.classList.add(...n, ...r), new Promise((e) => {
+		requestAnimationFrame(() => requestAnimationFrame(() => e()));
+	}).then(() => (e.classList.remove(...r), e.classList.add(...i), f(e))).then(() => {
 		e.classList.remove(...n, ...i);
 	}));
 }
-function _(e) {
+function m(e) {
 	if (!e) return [];
 	try {
 		let t = JSON.parse(e);
@@ -113,26 +108,26 @@ function _(e) {
 		return [e];
 	}
 }
-function v(e) {
+function h(e) {
 	if (e.hasAttribute("data-hui-combobox-initialized")) return;
 	let t = e.querySelector("[data-hui-combobox-input]"), i = e.querySelector("[data-hui-combobox-options]");
 	if (!t || !i) return;
 	e.setAttribute("data-hui-combobox-initialized", "");
-	let o = e.querySelector("[data-hui-combobox-button]"), c = e.querySelector("[data-hui-combobox-clear]"), l = e.querySelector("[data-hui-combobox-no-results]"), u = e.querySelector("[data-hui-combobox-chips]"), f = u?.querySelector("template[data-hui-combobox-chip-template]") ?? null, m = e.querySelector("[data-hui-combobox-reference]") ?? t, h = e.hasAttribute("data-hui-combobox-multiple"), v = e.hasAttribute("data-hui-combobox-searchable"), y = e.hasAttribute("data-hui-combobox-nullable"), b = e.hasAttribute("data-hui-combobox-immediate"), x = e.hasAttribute("data-hui-combobox-filter"), S = e.getAttribute("data-hui-combobox-name"), C = h && parseInt(e.getAttribute("data-hui-combobox-max") || "", 10) || null, ee = v && e.hasAttribute("data-hui-combobox-allow-custom-options"), w = null, T = /* @__PURE__ */ new Map(), te = _(e.getAttribute("data-hui-combobox-value")), E = [], D = !1, O = !1, k = null, A = "", ne = "", re = null, j = null;
-	function M() {
+	let s = e.querySelector("[data-hui-combobox-button]"), c = e.querySelector("[data-hui-combobox-clear]"), u = e.querySelector("[data-hui-combobox-no-results]"), f = e.querySelector("[data-hui-combobox-chips]"), h = f?.querySelector("template[data-hui-combobox-chip-template]") ?? null, g = e.querySelector("[data-hui-combobox-reference]") ?? t, _ = e.hasAttribute("data-hui-combobox-multiple"), v = e.hasAttribute("data-hui-combobox-searchable"), y = e.hasAttribute("data-hui-combobox-nullable"), b = e.hasAttribute("data-hui-combobox-immediate"), x = e.hasAttribute("data-hui-combobox-filter"), S = e.getAttribute("data-hui-combobox-name"), C = _ && parseInt(e.getAttribute("data-hui-combobox-max") || "", 10) || null, ee = v && e.hasAttribute("data-hui-combobox-allow-custom-options"), w = null, T = /* @__PURE__ */ new Map(), te = m(e.getAttribute("data-hui-combobox-value")), E = [], D = !1, ne = !1, O = null, k = "", re = "", ie = null, A = null;
+	function j() {
 		return e.hasAttribute("data-hui-combobox-disabled");
 	}
-	function N() {
+	function M() {
 		return C !== null && E.length >= C;
 	}
-	function P() {
+	function N() {
 		return Array.from(i.querySelectorAll(n));
 	}
-	function F() {
-		let e = P().filter((e) => !e.hasAttribute("data-disabled") && !e.hasAttribute("data-hui-combobox-filtered"));
-		return ae() && !N() && e.push(w), e;
+	function P() {
+		let e = N().filter((e) => !e.hasAttribute("data-disabled") && !e.hasAttribute("data-hui-combobox-filtered"));
+		return F() && !M() && e.push(w), e;
 	}
-	function ie() {
+	function ae() {
 		if (!ee) return null;
 		if (w && i.contains(w)) return w;
 		let e = i.querySelector("template[data-hui-combobox-custom-option-template]")?.content.firstElementChild, t;
@@ -144,26 +139,26 @@ function v(e) {
 		}
 		return t.setAttribute("data-hui-combobox-custom-option", ""), t.setAttribute("role", "option"), t.setAttribute("aria-selected", "false"), t.id = t.id || a("custom-option"), t.hidden = !0, i.appendChild(t), w = t, t;
 	}
-	function ae() {
+	function F() {
 		return w !== null && !w.hidden && i.contains(w);
 	}
 	function oe() {
-		return A.trim();
+		return k.trim();
 	}
 	function se() {
-		let e = ie();
+		let e = ae();
 		if (!e) return;
-		let t = oe(), n = s(t), r = P().some((e) => s(I(e)) === n || L(e) === t) || E.some((e) => e === t || s(R(e)) === n);
-		e.hidden = t === "" || r, !e.hidden && (e.setAttribute("data-value", t), e.querySelectorAll("[data-hui-combobox-custom-query]").forEach((e) => {
+		let t = oe(), n = o(t), r = N().some((e) => o(I(e)) === n || L(e) === t) || E.some((e) => e === t || o(R(e)) === n);
+		e.hidden = t === "" || r, e.hidden || (e.setAttribute("data-value", t), e.querySelectorAll("[data-hui-combobox-custom-query]").forEach((e) => {
 			e.textContent !== t && (e.textContent = t);
-		}), N() ? e.setAttribute("aria-disabled", "true") : e.removeAttribute("aria-disabled"));
+		}), M() ? e.setAttribute("aria-disabled", "true") : e.removeAttribute("aria-disabled"));
 	}
 	function ce() {
 		let n = oe();
-		n === "" || M() || N() || (T.set(n, n), e.dispatchEvent(new CustomEvent("hui:combobox:create", {
+		n === "" || j() || M() || (T.set(n, n), e.dispatchEvent(new CustomEvent("hui:combobox:create", {
 			bubbles: !0,
 			detail: { value: n }
-		})), A = "", h ? (G([...E, n]), t.value = "", B(), V(null), K()) : (G([n]), U(), X()));
+		})), k = "", _ ? (G([...E, n]), t.value = "", B(), V(null), q()) : (G([n]), W(), X()));
 	}
 	function I(e) {
 		return e.getAttribute("data-label") ?? (e.textContent || "").trim();
@@ -175,10 +170,10 @@ function v(e) {
 		return T.get(e) ?? e;
 	}
 	function z() {
-		P().forEach((e) => {
+		N().forEach((e) => {
 			e.id ||= a("option"), e.setAttribute("role", "option"), T.set(L(e), I(e));
 			let t = E.includes(L(e));
-			e.setAttribute("aria-selected", t ? "true" : "false"), e.toggleAttribute("data-selected", t), e.hasAttribute("data-disabled") || !t && N() ? e.setAttribute("aria-disabled", "true") : e.removeAttribute("aria-disabled");
+			e.setAttribute("aria-selected", t ? "true" : "false"), e.toggleAttribute("data-selected", t), e.hasAttribute("data-disabled") || !t && M() ? e.setAttribute("aria-disabled", "true") : e.removeAttribute("aria-disabled");
 		}), le().forEach((e) => {
 			let t = e.querySelector(":scope > [data-hui-combobox-group-label]");
 			t && (t.id ||= a("group-label"), e.setAttribute("aria-labelledby", t.id));
@@ -188,42 +183,32 @@ function v(e) {
 		return Array.from(i.querySelectorAll("[data-hui-combobox-group]"));
 	}
 	function B() {
-		let e = v && x ? s(A.trim()) : "";
-		P().forEach((t) => {
-			let n = e === "" || s(I(t)).includes(e);
+		let e = v && x ? o(k.trim()) : "";
+		N().forEach((t) => {
+			let n = e === "" || o(I(t)).includes(e);
 			t.toggleAttribute("data-hui-combobox-filtered", !n), t.hidden = !n;
 		}), le().forEach((e) => {
 			let t = Array.from(e.querySelectorAll(n));
 			e.hidden = t.length > 0 && t.every((e) => e.hasAttribute("data-hui-combobox-filtered"));
 		}), se();
-		let t = P().some((e) => !e.hasAttribute("data-hui-combobox-filtered")) || ae();
-		i.toggleAttribute("data-empty", !t), l && (l.hidden = t), k && !F().includes(k) && V(null);
+		let t = N().some((e) => !e.hasAttribute("data-hui-combobox-filtered")) || F();
+		i.toggleAttribute("data-empty", !t), u && (u.hidden = t), O && !P().includes(O) && V(null);
 	}
 	function V(e, n = !0) {
-		P().forEach((t) => t.toggleAttribute("data-active", t === e)), w?.toggleAttribute("data-active", w === e), k = e, e ? (t.setAttribute("aria-activedescendant", e.id), n && typeof e.scrollIntoView == "function" && e.scrollIntoView({ block: "nearest" })) : t.removeAttribute("aria-activedescendant");
-	}
-	function ue(e) {
-		let t = F();
-		if (t.length === 0) return;
-		let n = k ? t.indexOf(k) : -1;
-		V(t[n === -1 ? e > 0 ? 0 : t.length - 1 : (n + e + t.length) % t.length]);
+		N().forEach((t) => t.toggleAttribute("data-active", t === e)), w?.toggleAttribute("data-active", w === e), O = e, e ? (t.setAttribute("aria-activedescendant", e.id), n && typeof e.scrollIntoView == "function" && e.scrollIntoView({ block: "nearest" })) : t.removeAttribute("aria-activedescendant");
 	}
 	function H(e) {
-		let t = F();
+		let t = P();
+		if (t.length === 0) return;
+		let n = O ? t.indexOf(O) : -1;
+		V(t[n === -1 ? e > 0 ? 0 : t.length - 1 : (n + e + t.length) % t.length]);
+	}
+	function U(e) {
+		let t = P();
 		V(t.length ? t[e === "first" ? 0 : t.length - 1] : null);
 	}
-	function de(e) {
-		let t = F().find((e) => E.includes(L(e)));
-		t ? V(t) : e && H(e);
-	}
-	function fe() {
-		e.querySelectorAll("input[data-hui-combobox-hidden-input]").forEach((e) => e.remove()), S && (h ? E : [E[0] ?? ""]).forEach((t) => {
-			let n = document.createElement("input");
-			n.type = "hidden", n.name = S, n.value = t, n.disabled = M(), n.setAttribute("data-hui-combobox-hidden-input", ""), e.appendChild(n);
-		});
-	}
-	function pe(e) {
-		let t = R(e), n, r = f?.content.firstElementChild;
+	function ue(e) {
+		let t = R(e), n, r = h?.content.firstElementChild;
 		if (r) n = r.cloneNode(!0);
 		else {
 			n = document.createElement("span");
@@ -236,145 +221,143 @@ function v(e) {
 		let i = n.querySelector("[data-hui-combobox-chip-label]");
 		i && (i.textContent = t);
 		let a = n.querySelector("[data-hui-combobox-chip-remove]");
-		return a && (a instanceof HTMLButtonElement && (a.type = "button", a.disabled = M()), a.hasAttribute("aria-label") || a.setAttribute("aria-label", `Remove ${t}`)), n;
-	}
-	function me() {
-		u && (u.querySelectorAll("[data-hui-combobox-chip]").forEach((e) => e.remove()), E.forEach((e) => u.appendChild(pe(e))));
-	}
-	function U() {
-		h ? t.value = A : t.value = E.length ? R(E[0]) : "", W();
+		return a && (a instanceof HTMLButtonElement && (a.type = "button", a.disabled = j()), a.hasAttribute("aria-label") || a.setAttribute("aria-label", `Remove ${t}`)), n;
 	}
 	function W() {
-		c && (c.hidden = E.length === 0 && t.value === "");
+		_ ? t.value = k : t.value = E.length ? R(E[0]) : "", de();
 	}
-	function he() {
-		M() || (A = "", t.value = "", E.length && G([]), B(), W(), K(), t.focus({ preventScroll: !0 }));
+	function de() {
+		c && (c.hidden = E.length === 0 && t.value === "");
 	}
 	function G(t, n = !0) {
 		let r = Array.from(new Set(t.map(String)));
-		E = r.slice(0, h ? C ?? r.length : 1), z(), fe(), me(), e.toggleAttribute("data-has-value", E.length > 0), e.toggleAttribute("data-max-reached", N()), W(), n && e.dispatchEvent(new CustomEvent("hui:combobox:change", {
+		E = r.slice(0, _ ? C ?? r.length : 1), z(), e.querySelectorAll("input[data-hui-combobox-hidden-input]").forEach((e) => e.remove()), S && (_ ? E : [E[0] ?? ""]).forEach((t) => {
+			let n = document.createElement("input");
+			n.type = "hidden", n.name = S, n.value = t, n.disabled = j(), n.setAttribute("data-hui-combobox-hidden-input", ""), e.appendChild(n);
+		}), f && (f.querySelectorAll("[data-hui-combobox-chip]").forEach((e) => e.remove()), E.forEach((e) => f.appendChild(ue(e)))), e.toggleAttribute("data-has-value", E.length > 0), e.toggleAttribute("data-max-reached", M()), de(), n && e.dispatchEvent(new CustomEvent("hui:combobox:change", {
 			bubbles: !0,
 			detail: {
-				value: h ? [...E] : E[0] ?? null,
-				label: h ? E.map(R) : E.length ? R(E[0]) : null
+				value: _ ? [...E] : E[0] ?? null,
+				label: _ ? E.map(R) : E.length ? R(E[0]) : null
 			}
 		}));
 	}
-	function ge(e) {
+	function et(e) {
 		if (e === w) {
 			ce();
 			return;
 		}
-		if (e.hasAttribute("data-disabled") || M()) return;
+		if (e.hasAttribute("data-disabled") || j()) return;
 		let n = L(e);
-		if (T.set(n, I(e)), !h) E[0] !== n && G([n]), A = "", U(), X();
+		if (T.set(n, I(e)), !_) E[0] !== n && G([n]), k = "", W(), X();
 		else {
 			if (E.includes(n)) G(E.filter((e) => e !== n));
-			else if (!N()) G([...E, n]);
+			else if (!M()) G([...E, n]);
 			else return;
-			A !== "" && (A = "", t.value = "", B(), K()), F().includes(e) && V(e, !1);
+			k !== "" && (k = "", t.value = "", B(), q()), P().includes(e) && V(e, !1);
 		}
 	}
-	function _e(e) {
-		!M() && E.includes(e) && G(E.filter((t) => t !== e));
-	}
-	function ve() {
-		D && d(m, i);
+	function tt(e) {
+		!j() && E.includes(e) && G(E.filter((t) => t !== e));
 	}
 	function K() {
-		D && j === null && (j = requestAnimationFrame(() => {
-			j = null, ve();
+		D && l(g, i);
+	}
+	function q() {
+		D && A === null && (A = requestAnimationFrame(() => {
+			A = null, K();
 		}));
 	}
-	let q = null;
-	function J() {
-		document.addEventListener("pointerdown", xe, !0), window.addEventListener("scroll", K, !0), window.addEventListener("resize", K), window.visualViewport?.addEventListener("resize", K), window.visualViewport?.addEventListener("scroll", K), typeof ResizeObserver < "u" && (q = new ResizeObserver(K), q.observe(m), q.observe(i));
+	let J = null;
+	function nt() {
+		document.addEventListener("pointerdown", at, !0), window.addEventListener("scroll", q, !0), window.addEventListener("resize", q), window.visualViewport?.addEventListener("resize", q), window.visualViewport?.addEventListener("scroll", q), typeof ResizeObserver < "u" && (J = new ResizeObserver(q), J.observe(g), J.observe(i));
 	}
-	function ye() {
-		document.removeEventListener("pointerdown", xe, !0), window.removeEventListener("scroll", K, !0), window.removeEventListener("resize", K), window.visualViewport?.removeEventListener("resize", K), window.visualViewport?.removeEventListener("scroll", K), q?.disconnect(), q = null, j !== null && (cancelAnimationFrame(j), j = null);
+	function rt() {
+		document.removeEventListener("pointerdown", at, !0), window.removeEventListener("scroll", q, !0), window.removeEventListener("resize", q), window.visualViewport?.removeEventListener("resize", q), window.visualViewport?.removeEventListener("scroll", q), J?.disconnect(), J = null, A !== null && (cancelAnimationFrame(A), A = null);
 	}
 	function Y() {
-		D || O || M() || (D = !0, B(), i.hidden = !1, i.style.removeProperty("display"), ve(), t.setAttribute("aria-expanded", "true"), o?.setAttribute("aria-expanded", "true"), e.setAttribute("data-open", ""), de(null), J(), g(i, "data-hui-combobox-enter"), e.dispatchEvent(new CustomEvent("hui:combobox:open", { bubbles: !0 })));
+		D || ne || j() || (D = !0, B(), i.hidden = !1, i.style.removeProperty("display"), K(), t.setAttribute("aria-expanded", "true"), s?.setAttribute("aria-expanded", "true"), e.setAttribute("data-open", ""), function(e) {
+			let t = P().find((e) => E.includes(L(e)));
+			t && V(t);
+		}(null), nt(), p(i, "data-hui-combobox-enter"), e.dispatchEvent(new CustomEvent("hui:combobox:open", { bubbles: !0 })));
 	}
 	function X() {
-		if (!D || O) return;
+		if (!D || ne) return;
 		let n = () => {
-			D = !1, O = !1, i.hidden = !0, i.style.display = "none", t.setAttribute("aria-expanded", "false"), o?.setAttribute("aria-expanded", "false"), e.removeAttribute("data-open"), ye(), V(null), !h && y && v && t.value.trim() === "" && E.length && G([]), A = "", U(), B(), e.dispatchEvent(new CustomEvent("hui:combobox:close", { bubbles: !0 }));
+			D = !1, ne = !1, i.hidden = !0, i.style.display = "none", t.setAttribute("aria-expanded", "false"), s?.setAttribute("aria-expanded", "false"), e.removeAttribute("data-open"), rt(), V(null), !_ && y && v && t.value.trim() === "" && E.length && G([]), k = "", W(), B(), e.dispatchEvent(new CustomEvent("hui:combobox:close", { bubbles: !0 }));
 		};
-		p(i, "data-hui-combobox-leave") ? (O = !0, g(i, "data-hui-combobox-leave").then(n)) : n();
+		d(i, "data-hui-combobox-leave") ? (ne = !0, p(i, "data-hui-combobox-leave").then(n)) : n();
 	}
-	function be() {
+	function it() {
 		D ? X() : Y();
 	}
-	function xe(t) {
+	function at(t) {
 		e.contains(t.target) || X();
 	}
-	function Se(e) {
-		ne += s(e), re && clearTimeout(re), re = setTimeout(() => {
-			ne = "";
+	function ot(e) {
+		re += o(e), ie && clearTimeout(ie), ie = setTimeout(() => {
+			re = "";
 		}, 350);
-		let t = F().find((e) => s(I(e)).startsWith(ne));
+		let t = P().find((e) => o(I(e)).startsWith(re));
 		t && V(t);
 	}
-	function Ce(e) {
-		if (!(e.isComposing || M())) switch (e.key) {
+	function Z() {
+		let n = j();
+		e.toggleAttribute("data-disabled", n), t.disabled = n, s && (s.disabled = n), c && (c.disabled = n), e.querySelectorAll("input[data-hui-combobox-hidden-input]").forEach((e) => {
+			e.disabled = n;
+		}), f?.querySelectorAll("button[data-hui-combobox-chip-remove]").forEach((e) => {
+			e.disabled = n;
+		}), n && X();
+	}
+	t.id ||= a("input"), i.id ||= a("options"), t.setAttribute("role", "combobox"), t.setAttribute("aria-haspopup", "listbox"), t.setAttribute("aria-expanded", "false"), t.setAttribute("aria-controls", i.id), t.setAttribute("aria-autocomplete", v ? "list" : "none"), t.setAttribute("autocomplete", "off"), t.readOnly = !v, i.setAttribute("role", "listbox"), i.hidden = !0, i.style.display = "none", _ && i.setAttribute("aria-multiselectable", "true"), s && (s.type = "button", s.tabIndex = -1, s.setAttribute("aria-haspopup", "listbox"), s.setAttribute("aria-expanded", "false"), s.setAttribute("aria-controls", i.id)), c && (c.type = "button", c.tabIndex = -1, c.hasAttribute("aria-label") || c.setAttribute("aria-label", "Clear selection")), z(), G(te, !1), W(), B(), Z(), t.addEventListener("keydown", function(e) {
+		if (!(e.isComposing || j())) switch (e.key) {
 			case "ArrowDown":
-				e.preventDefault(), D ? ue(1) : (Y(), !e.altKey && !k && H("first"));
+				e.preventDefault(), D ? H(1) : (Y(), !e.altKey && !O && U("first"));
 				break;
 			case "ArrowUp":
-				e.preventDefault(), e.altKey ? X() : D ? ue(-1) : (Y(), k || H("last"));
+				e.preventDefault(), e.altKey ? X() : D ? H(-1) : (Y(), O || U("last"));
 				break;
 			case "Home":
 			case "End":
-				D && !v && (e.preventDefault(), H(e.key === "Home" ? "first" : "last"));
+				D && !v && (e.preventDefault(), U(e.key === "Home" ? "first" : "last"));
 				break;
 			case "PageUp":
 			case "PageDown":
-				D && (e.preventDefault(), H(e.key === "PageUp" ? "first" : "last"));
+				D && (e.preventDefault(), U(e.key === "PageUp" ? "first" : "last"));
 				break;
 			case "Enter":
-				D ? (e.preventDefault(), k ? ge(k) : X()) : v || (e.preventDefault(), Y());
+				D ? (e.preventDefault(), O ? et(O) : X()) : v || (e.preventDefault(), Y());
 				break;
 			case " ":
-				v || (e.preventDefault(), D && k ? ge(k) : D || Y());
+				v || (e.preventDefault(), D && O ? et(O) : D || Y());
 				break;
 			case "Escape":
-				D ? (e.preventDefault(), e.stopPropagation(), X()) : v && h && t.value !== "" && (e.preventDefault(), A = "", t.value = "", B());
+				D ? (e.preventDefault(), e.stopPropagation(), X()) : v && _ && t.value !== "" && (e.preventDefault(), k = "", t.value = "", B());
 				break;
 			case "Tab":
 				D && X();
 				break;
 			case "Backspace":
-				h && t.value === "" && E.length > 0 && _e(E[E.length - 1]);
+				_ && t.value === "" && E.length > 0 && tt(E[E.length - 1]);
 				break;
-			default: v || e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || (e.preventDefault(), D || Y(), Se(e.key));
+			default: v || e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || (e.preventDefault(), D || Y(), ot(e.key));
 		}
-	}
-	function we() {
-		if (!v || M()) return;
-		A = t.value, W(), D || Y(), B();
-		let n = F();
-		V(A.trim() !== "" && n.length ? n[0] : null), K(), e.dispatchEvent(new CustomEvent("hui:combobox:search", {
+	}), t.addEventListener("input", function() {
+		if (!v || j()) return;
+		k = t.value, de(), D || Y(), B();
+		let n = P();
+		V(k.trim() !== "" && n.length ? n[0] : null), q(), e.dispatchEvent(new CustomEvent("hui:combobox:search", {
 			bubbles: !0,
-			detail: { query: A }
+			detail: { query: k }
 		}));
-	}
-	function Te() {
-		let n = M();
-		e.toggleAttribute("data-disabled", n), t.disabled = n, o && (o.disabled = n), c && (c.disabled = n), e.querySelectorAll("input[data-hui-combobox-hidden-input]").forEach((e) => {
-			e.disabled = n;
-		}), u?.querySelectorAll("button[data-hui-combobox-chip-remove]").forEach((e) => {
-			e.disabled = n;
-		}), n && X();
-	}
-	t.id ||= a("input"), i.id ||= a("options"), t.setAttribute("role", "combobox"), t.setAttribute("aria-haspopup", "listbox"), t.setAttribute("aria-expanded", "false"), t.setAttribute("aria-controls", i.id), t.setAttribute("aria-autocomplete", v ? "list" : "none"), t.setAttribute("autocomplete", "off"), t.readOnly = !v, i.setAttribute("role", "listbox"), i.hidden = !0, i.style.display = "none", h && i.setAttribute("aria-multiselectable", "true"), o && (o.type = "button", o.tabIndex = -1, o.setAttribute("aria-haspopup", "listbox"), o.setAttribute("aria-expanded", "false"), o.setAttribute("aria-controls", i.id)), c && (c.type = "button", c.tabIndex = -1, c.hasAttribute("aria-label") || c.setAttribute("aria-label", "Clear selection")), z(), G(te, !1), U(), B(), Te(), t.addEventListener("keydown", Ce), t.addEventListener("input", we), t.addEventListener("click", () => {
-		v ? Y() : be();
+	}), t.addEventListener("click", () => {
+		v ? Y() : it();
 	}), t.addEventListener("focus", () => {
 		b && Y();
 	}), c?.addEventListener("pointerdown", (e) => e.preventDefault()), c?.addEventListener("click", (e) => {
-		e.preventDefault(), he();
-	}), o?.addEventListener("pointerdown", (e) => e.preventDefault()), o?.addEventListener("click", (e) => {
-		e.preventDefault(), !M() && (be(), t.focus({ preventScroll: !0 }));
+		e.preventDefault(), j() || (k = "", t.value = "", E.length && G([]), B(), de(), q(), t.focus({ preventScroll: !0 }));
+	}), s?.addEventListener("pointerdown", (e) => e.preventDefault()), s?.addEventListener("click", (e) => {
+		e.preventDefault(), j() || (it(), t.focus({ preventScroll: !0 }));
 	}), e.addEventListener("focusout", () => {
 		setTimeout(() => {
 			let t = document.activeElement;
@@ -382,25 +365,25 @@ function v(e) {
 		}, 0);
 	}), i.addEventListener("pointerdown", (e) => e.preventDefault()), i.addEventListener("click", (e) => {
 		let t = e.target.closest(r);
-		t && i.contains(t) && ge(t);
+		t && i.contains(t) && et(t);
 	}), i.addEventListener("pointermove", (e) => {
 		let t = e.target.closest(r);
-		t && t !== k && !t.hasAttribute("data-disabled") && V(t, !1);
-	}), i.addEventListener("pointerleave", () => V(null)), u?.addEventListener("click", (e) => {
+		t && t !== O && !t.hasAttribute("data-disabled") && V(t, !1);
+	}), i.addEventListener("pointerleave", () => V(null)), f?.addEventListener("click", (e) => {
 		let n = e.target.closest("[data-hui-combobox-chip-remove]")?.closest("[data-hui-combobox-chip]");
-		n && (e.preventDefault(), _e(n.getAttribute("data-value") || ""), t.focus({ preventScroll: !0 }));
+		n && (e.preventDefault(), tt(n.getAttribute("data-value") || ""), t.focus({ preventScroll: !0 }));
 	}), e.closest("form")?.addEventListener("reset", () => {
 		setTimeout(() => {
-			A = "", G(te), U(), B();
+			k = "", G(te), W(), B();
 		}, 0);
 	});
 	try {
 		new MutationObserver(() => {
-			z(), B(), D && (!k && A.trim() !== "" && H("first"), K());
+			z(), B(), D && (!O && k.trim() !== "" && U("first"), q());
 		}).observe(i, {
 			childList: !0,
 			subtree: !0
-		}), new MutationObserver(Te).observe(e, {
+		}), new MutationObserver(Z).observe(e, {
 			attributes: !0,
 			attributeFilter: ["data-hui-combobox-disabled"]
 		});
@@ -408,40 +391,40 @@ function v(e) {
 	e.hasAttribute("data-hui-combobox-open") && Y(), e._hui = {
 		open: Y,
 		close: X,
-		toggle: be,
-		getValue: () => h ? [...E] : E[0] ?? null,
+		toggle: it,
+		getValue: () => _ ? [...E] : E[0] ?? null,
 		setValue: (e) => {
-			G(e === null ? [] : Array.isArray(e) ? e : [e]), U();
+			G(e === null ? [] : Array.isArray(e) ? e : [e]), W();
 		}
 	};
 }
-function y(e) {
+function g(e) {
 	return document.getElementById(e)?._hui ?? null;
 }
-function b(e) {
-	y(e)?.open();
+function _(e) {
+	g(e)?.open();
 }
-function x(e) {
-	y(e)?.close();
+function v(e) {
+	g(e)?.close();
 }
-function S(e) {
-	return y(e)?.getValue() ?? null;
+function y(e) {
+	return g(e)?.getValue() ?? null;
 }
-function C(e, t) {
-	y(e)?.setValue(t);
+function b(e, t) {
+	g(e)?.setValue(t);
 }
-function ee(e = document) {
-	Array.from(e.querySelectorAll("[data-hui-combobox]")).forEach(v);
+function x(e = document) {
+	Array.from(e.querySelectorAll("[data-hui-combobox]")).forEach(h);
 }
-typeof window < "u" && typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => ee()) : ee());
+typeof window < "u" && typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => x()) : x());
 // resources/js/dialog/dialog.ts
-var w = "a[href],button:not([disabled]),input:not([disabled]):not([type=\"hidden\"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\"-1\"])";
-function T(e) {
-	return Array.from(e.querySelectorAll(w));
+var S = "a[href],button:not([disabled]),input:not([disabled]):not([type=\"hidden\"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\"-1\"])";
+function C(e) {
+	return Array.from(e.querySelectorAll(S));
 }
-function te(e, t) {
+function ee(e, t) {
 	if (t.key !== "Tab") return;
-	let n = T(e);
+	let n = C(e);
 	if (n.length === 0) {
 		t.preventDefault();
 		return;
@@ -449,22 +432,22 @@ function te(e, t) {
 	let r = n[0], i = n[n.length - 1];
 	t.shiftKey ? document.activeElement === r && (t.preventDefault(), i.focus()) : document.activeElement === i && (t.preventDefault(), r.focus());
 }
-function E(e, t) {
+function w(e, t) {
 	return {
 		base: (e.getAttribute(`${t}`) || "").split(/\s+/).filter(Boolean),
 		from: (e.getAttribute(`${t}-from`) || "").split(/\s+/).filter(Boolean),
 		to: (e.getAttribute(`${t}-to`) || "").split(/\s+/).filter(Boolean)
 	};
 }
-function D(e, t) {
+function T(e, t) {
 	return e.hasAttribute(t) || e.hasAttribute(`${t}-from`) || e.hasAttribute(`${t}-to`);
 }
-function O() {
+function te() {
 	return new Promise((e) => {
 		requestAnimationFrame(() => requestAnimationFrame(() => e()));
 	});
 }
-function k(e) {
+function E(e) {
 	return new Promise((t) => {
 		let n = getComputedStyle(e), r = (parseFloat(n.transitionDuration || "0") + parseFloat(n.transitionDelay || "0")) * 1e3;
 		if (r <= 0) {
@@ -477,56 +460,54 @@ function k(e) {
 		e.addEventListener("transitionend", a, { once: !0 }), setTimeout(a, r + 50);
 	});
 }
-function A(e, t) {
-	let { base: n, from: r } = E(e, t);
-	(n.length > 0 || r.length > 0) && e.classList.add(...n, ...r);
-}
-function ne(e, t) {
-	let { base: n, from: r, to: i } = E(e, t);
-	return n.length === 0 && r.length === 0 && i.length === 0 ? Promise.resolve() : O().then(() => (e.classList.remove(...r), e.classList.add(...i), k(e))).then(() => {
+function D(e, t) {
+	let { base: n, from: r, to: i } = w(e, t);
+	return n.length === 0 && r.length === 0 && i.length === 0 ? Promise.resolve() : te().then(() => (e.classList.remove(...r), e.classList.add(...i), E(e))).then(() => {
 		e.classList.remove(...n, ...i);
 	});
 }
-function re(e, t) {
-	let { base: n, from: r, to: i } = E(e, t);
-	return n.length === 0 && r.length === 0 && i.length === 0 ? Promise.resolve() : (e.classList.add(...n, ...r), O().then(() => (e.classList.remove(...r), e.classList.add(...i), k(e))));
+function ne(e, t) {
+	let { base: n, from: r, to: i } = w(e, t);
+	return n.length === 0 && r.length === 0 && i.length === 0 ? Promise.resolve() : (e.classList.add(...n, ...r), te().then(() => (e.classList.remove(...r), e.classList.add(...i), E(e))));
 }
-function j(e, t) {
-	let { base: n, to: r } = E(e, t);
-	e.classList.remove(...n, ...r);
-}
-function M(e) {
+function O(e) {
 	let t = [];
-	return (D(e, "data-hui-dialog-enter") || D(e, "data-hui-dialog-leave")) && t.push(e), t.push(...Array.from(e.querySelectorAll("[data-hui-dialog-enter], [data-hui-dialog-leave]"))), t;
+	return (T(e, "data-hui-dialog-enter") || T(e, "data-hui-dialog-leave")) && t.push(e), t.push(...Array.from(e.querySelectorAll("[data-hui-dialog-enter], [data-hui-dialog-leave]"))), t;
 }
-function N(e) {
+function k(e) {
 	if (e.hasAttribute("data-hui-dialog-initialized")) return;
 	e.setAttribute("data-hui-dialog-initialized", "");
 	let t = null, n = !1, r = e.hasAttribute("data-hui-dialog-no-escape"), i = e.hasAttribute("data-hui-dialog-no-backdrop-close"), a = e.hasAttribute("data-hui-dialog-scroll-lock");
 	function o() {
 		if (e.open || n) return;
 		t = document.activeElement;
-		let r = M(e).filter((e) => D(e, "data-hui-dialog-enter"));
-		r.forEach((e) => A(e, "data-hui-dialog-enter")), e.showModal(), e.setAttribute("data-hui-dialog-open", ""), a && (document.body.style.overflow = "hidden");
-		let i = T(e);
-		i.length > 0 && i[0].focus(), r.length > 0 && Promise.all(r.map((e) => ne(e, "data-hui-dialog-enter"))), e.dispatchEvent(new CustomEvent("hui:dialog:open", { bubbles: !0 }));
+		let r = O(e).filter((e) => T(e, "data-hui-dialog-enter"));
+		r.forEach((e) => function(e, t) {
+			let { base: n, from: r } = w(e, t);
+			(n.length > 0 || r.length > 0) && e.classList.add(...n, ...r);
+		}(e, "data-hui-dialog-enter")), e.showModal(), e.setAttribute("data-hui-dialog-open", ""), a && (document.body.style.overflow = "hidden");
+		let i = C(e);
+		i.length > 0 && i[0].focus(), r.length > 0 && Promise.all(r.map((e) => D(e, "data-hui-dialog-enter"))), e.dispatchEvent(new CustomEvent("hui:dialog:open", { bubbles: !0 }));
 	}
 	function s() {
 		if (!e.open || n) return;
-		let r = M(e).filter((e) => D(e, "data-hui-dialog-leave"));
+		let r = O(e).filter((e) => T(e, "data-hui-dialog-leave"));
 		function i() {
 			e.close(), e.removeAttribute("data-hui-dialog-open"), a && (document.querySelector("dialog[data-hui-dialog][data-hui-dialog-scroll-lock][open]") || (document.body.style.overflow = "")), t && t.focus && t.focus(), t = null, n = !1, e.dispatchEvent(new CustomEvent("hui:dialog:close", { bubbles: !0 }));
 		}
 		if (r.length > 0) {
 			n = !0;
-			let e = r.map((e) => re(e, "data-hui-dialog-leave"));
+			let e = r.map((e) => ne(e, "data-hui-dialog-leave"));
 			Promise.all(e).then(() => {
-				i(), r.forEach((e) => j(e, "data-hui-dialog-leave"));
+				i(), r.forEach((e) => function(e, t) {
+					let { base: n, to: r } = w(e, t);
+					e.classList.remove(...n, ...r);
+				}(e, "data-hui-dialog-leave"));
 			});
 		} else i();
 	}
 	e.addEventListener("keydown", (t) => {
-		te(e, t);
+		ee(e, t);
 	}), e.addEventListener("cancel", (e) => {
 		e.preventDefault(), r || s();
 	}), e.addEventListener("click", (t) => {
@@ -537,16 +518,16 @@ function N(e) {
 		e.target.closest("[data-hui-dialog-close]") && s();
 	});
 	let c = e.querySelector("[data-hui-dialog-title]"), l = e.querySelector("[data-hui-dialog-description]");
-	c && (c.id ||= `hui-dialog-title-${F()}`, e.setAttribute("aria-labelledby", c.id)), l && (l.id ||= `hui-dialog-desc-${F()}`, e.setAttribute("aria-describedby", l.id)), e._hui = {
+	c && (c.id ||= `hui-dialog-title-${ie()}`, e.setAttribute("aria-labelledby", c.id)), l && (l.id ||= `hui-dialog-desc-${ie()}`, e.setAttribute("aria-describedby", l.id)), e._hui = {
 		open: o,
 		close: s
 	}, e.hasAttribute("data-hui-dialog-open") && (e.removeAttribute("data-hui-dialog-open"), o());
 }
-var P = 0;
-function F() {
-	return `hui-${++P}-${Date.now()}`;
+var re = 0;
+function ie() {
+	return `hui-${++re}-${Date.now()}`;
 }
-function ie(e) {
+function A(e) {
 	Array.from(e.querySelectorAll("[data-hui-dialog-trigger]")).forEach((e) => {
 		e.hasAttribute("data-hui-dialog-trigger-bound") || (e.setAttribute("data-hui-dialog-trigger-bound", ""), e.addEventListener("click", () => {
 			let t = e.getAttribute("data-hui-dialog-trigger");
@@ -556,12 +537,12 @@ function ie(e) {
 		}));
 	});
 }
-function ae(e = document) {
-	Array.from(e.querySelectorAll("[data-hui-dialog]")).forEach(N), ie(e);
+function j(e = document) {
+	Array.from(e.querySelectorAll("[data-hui-dialog]")).forEach(k), A(e);
 }
-typeof window < "u" && typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => ae()) : ae());
+typeof window < "u" && typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => j()) : j());
 // resources/js/disclosure/disclosure.ts
-function oe(e = document) {
+function M(e = document) {
 	let t = Array.from(e.querySelectorAll("[data-hui-disclosure]")), n = (e, t) => {
 		let n = e.hasAttribute("open");
 		t === "close" || t === void 0 && n ? (e.removeAttribute("open"), e.removeAttribute("data-opened")) : (t === "open" || t === void 0 && !n) && (e.setAttribute("open", ""), e.setAttribute("data-opened", String(Date.now())));
@@ -588,10 +569,10 @@ function oe(e = document) {
 		});
 	});
 }
-typeof window < "u" && typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => oe()) : oe());
+typeof window < "u" && typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => M()) : M());
 // resources/js/dropdown/dropdown.ts
-var se = "[data-hui-dropdown-item]:not([data-disabled])";
-function ce(e, t) {
+var N = "[data-hui-dropdown-item]:not([data-disabled])";
+function P(e, t) {
 	let n = e.getBoundingClientRect(), { innerHeight: r } = window;
 	t.style.maxHeight = "";
 	let i = t.hasAttribute("hidden");
@@ -601,24 +582,24 @@ function ce(e, t) {
 	let s = t.getBoundingClientRect().height;
 	t.style.visibility = a, t.style.display = o, i && t.setAttribute("hidden", "");
 	let c = r - n.bottom - 4 - 8, l = n.top - 4 - 8, u;
-	u = c >= s ? "bottom" : l >= s ? "top" : c >= l ? "bottom" : "top", u === "bottom" ? (t.style.top = "calc(100% + 4px)", t.style.bottom = "", c < s && (t.style.maxHeight = `${Math.floor(c)}px`)) : (t.style.bottom = "calc(100% + 4px)", t.style.top = "", l < s && (t.style.maxHeight = `${Math.floor(l)}px`)), t.setAttribute("data-placement", u);
+	(u = c >= s ? "bottom" : l >= s ? "top" : c >= l ? "bottom" : "top") == "bottom" ? (t.style.top = "calc(100% + 4px)", t.style.bottom = "", c < s && (t.style.maxHeight = `${Math.floor(c)}px`)) : (t.style.bottom = "calc(100% + 4px)", t.style.top = "", l < s && (t.style.maxHeight = `${Math.floor(l)}px`)), t.setAttribute("data-placement", u);
 }
-function I(e, t) {
+function ae(e, t) {
 	return {
 		base: (e.getAttribute(t) || "").split(/\s+/).filter(Boolean),
 		from: (e.getAttribute(`${t}-from`) || "").split(/\s+/).filter(Boolean),
 		to: (e.getAttribute(`${t}-to`) || "").split(/\s+/).filter(Boolean)
 	};
 }
-function L(e, t) {
+function F(e, t) {
 	return e.hasAttribute(t) || e.hasAttribute(`${t}-from`) || e.hasAttribute(`${t}-to`);
 }
-function R() {
+function oe() {
 	return new Promise((e) => {
 		requestAnimationFrame(() => requestAnimationFrame(() => e()));
 	});
 }
-function z(e) {
+function se(e) {
 	return new Promise((t) => {
 		let n = getComputedStyle(e), r = (parseFloat(n.transitionDuration || "0") + parseFloat(n.transitionDelay || "0")) * 1e3;
 		if (r <= 0) {
@@ -631,28 +612,28 @@ function z(e) {
 		e.addEventListener("transitionend", a, { once: !0 }), setTimeout(a, r + 50);
 	});
 }
-function le(e) {
-	if (!L(e, "data-hui-dropdown-enter")) return Promise.resolve();
-	let { base: t, from: n, to: r } = I(e, "data-hui-dropdown-enter");
-	return t.length === 0 && n.length === 0 && r.length === 0 ? Promise.resolve() : (e.classList.add(...t, ...n), R().then(() => (e.classList.remove(...n), e.classList.add(...r), z(e))).then(() => {
+function ce(e) {
+	if (!F(e, "data-hui-dropdown-enter")) return Promise.resolve();
+	let { base: t, from: n, to: r } = ae(e, "data-hui-dropdown-enter");
+	return t.length === 0 && n.length === 0 && r.length === 0 ? Promise.resolve() : (e.classList.add(...t, ...n), oe().then(() => (e.classList.remove(...n), e.classList.add(...r), se(e))).then(() => {
 		e.classList.remove(...t, ...r);
 	}));
 }
-function B(e) {
-	if (!L(e, "data-hui-dropdown-leave")) return Promise.resolve();
-	let { base: t, from: n, to: r } = I(e, "data-hui-dropdown-leave");
-	return t.length === 0 && n.length === 0 && r.length === 0 ? Promise.resolve() : (e.classList.add(...t, ...n), R().then(() => (e.classList.remove(...n), e.classList.add(...r), z(e))).then(() => {
+function I(e) {
+	if (!F(e, "data-hui-dropdown-leave")) return Promise.resolve();
+	let { base: t, from: n, to: r } = ae(e, "data-hui-dropdown-leave");
+	return t.length === 0 && n.length === 0 && r.length === 0 ? Promise.resolve() : (e.classList.add(...t, ...n), oe().then(() => (e.classList.remove(...n), e.classList.add(...r), se(e))).then(() => {
 		e.classList.remove(...t, ...r);
 	}));
 }
-function V(e) {
+function L(e) {
 	if (e.hasAttribute("data-hui-dropdown-initialized")) return;
 	e.setAttribute("data-hui-dropdown-initialized", "");
 	let t = e.querySelector("[data-hui-dropdown-trigger]"), n = e.querySelector("[data-hui-dropdown-items]");
 	if (!t || !n) return;
 	let r = !1, i = !1, a = -1, o = "", s = null;
 	function c() {
-		return Array.from(n.querySelectorAll(se));
+		return Array.from(n.querySelectorAll(N));
 	}
 	function l(e) {
 		c().forEach((t, n) => {
@@ -665,7 +646,7 @@ function V(e) {
 		}), a = -1;
 	}
 	function d(a = !1) {
-		r || i || (r = !0, ce(t, n), n.style.display = "block", n.removeAttribute("hidden"), t.setAttribute("aria-expanded", "true"), e.setAttribute("data-open", ""), a && c().length > 0 && l(0), le(n), requestAnimationFrame(() => {
+		r || i || (r = !0, P(t, n), n.style.display = "block", n.removeAttribute("hidden"), t.setAttribute("aria-expanded", "true"), e.setAttribute("data-open", ""), a && c().length > 0 && l(0), ce(n), requestAnimationFrame(() => {
 			document.addEventListener("pointerdown", m, !0);
 		}), e.dispatchEvent(new CustomEvent("hui:dropdown:open", { bubbles: !0 })));
 	}
@@ -674,7 +655,7 @@ function V(e) {
 		function o() {
 			r = !1, i = !1, n.style.display = "none", n.setAttribute("hidden", ""), t.setAttribute("aria-expanded", "false"), e.removeAttribute("data-open"), u(), document.removeEventListener("pointerdown", m, !0), a && t.focus(), e.dispatchEvent(new CustomEvent("hui:dropdown:close", { bubbles: !0 }));
 		}
-		L(n, "data-hui-dropdown-leave") ? (i = !0, B(n).then(o)) : o();
+		F(n, "data-hui-dropdown-leave") ? (i = !0, I(n).then(o)) : o();
 	}
 	function p() {
 		r ? f() : d();
@@ -718,45 +699,45 @@ function V(e) {
 		}
 	}
 	let _ = n.id;
-	_ || (_ = `hui-dropdown-items-${++ue}-${Date.now()}`, n.id = _), t.setAttribute("aria-haspopup", "true"), t.setAttribute("aria-expanded", "false"), t.setAttribute("aria-controls", _), n.setAttribute("role", "menu"), n.style.display = "none", n.setAttribute("hidden", ""), c().forEach((e) => {
+	_ || (_ = `hui-dropdown-items-${++R}-${Date.now()}`, n.id = _), t.setAttribute("aria-haspopup", "true"), t.setAttribute("aria-expanded", "false"), t.setAttribute("aria-controls", _), n.setAttribute("role", "menu"), n.style.display = "none", n.setAttribute("hidden", ""), c().forEach((e) => {
 		e.getAttribute("role") || e.setAttribute("role", "menuitem"), e.setAttribute("tabindex", "-1");
 	}), Array.from(n.querySelectorAll("[data-hui-dropdown-item]")).forEach((e) => {
 		e.getAttribute("role") || e.setAttribute("role", "menuitem"), e.hasAttribute("data-disabled") && e.setAttribute("aria-disabled", "true");
 	}), t.addEventListener("click", (e) => {
 		e.preventDefault(), p();
 	}), t.addEventListener("keydown", g), n.addEventListener("keydown", g), n.addEventListener("click", (e) => {
-		let t = e.target.closest(se);
+		let t = e.target.closest(N);
 		t && (t.dispatchEvent(new CustomEvent("hui:dropdown:select", {
 			bubbles: !0,
 			detail: { value: t.getAttribute("data-value") || t.textContent?.trim() }
 		})), f());
 	}), n.addEventListener("pointerenter", (e) => {
-		let t = e.target.closest(se);
+		let t = e.target.closest(N);
 		if (t) {
 			let e = c().indexOf(t);
 			e !== -1 && l(e);
 		}
 	}, !0), n.addEventListener("pointerleave", (e) => {
-		e.target.closest(se) && u();
+		e.target.closest(N) && u();
 	}, !0), e._hui = {
 		open: d,
 		close: f,
 		toggle: p
 	};
 }
-var ue = 0;
-function H(e = document) {
-	Array.from(e.querySelectorAll("[data-hui-dropdown]")).forEach(V);
+var R = 0;
+function z(e = document) {
+	Array.from(e.querySelectorAll("[data-hui-dropdown]")).forEach(L);
 }
-typeof window < "u" && typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => H()) : H());
+typeof window < "u" && typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => z()) : z());
 // resources/js/flyout/flyout.ts
-var de = "a[href],button:not([disabled]),input:not([disabled]):not([type=\"hidden\"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\"-1\"])";
-function fe(e) {
-	return Array.from(e.querySelectorAll(de));
+var le = "a[href],button:not([disabled]),input:not([disabled]):not([type=\"hidden\"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\"-1\"])";
+function B(e) {
+	return Array.from(e.querySelectorAll(le));
 }
-function pe(e, t) {
+function V(e, t) {
 	if (t.key !== "Tab") return;
-	let n = fe(e);
+	let n = B(e);
 	if (n.length === 0) {
 		t.preventDefault();
 		return;
@@ -764,7 +745,7 @@ function pe(e, t) {
 	let r = n[0], i = n[n.length - 1];
 	t.shiftKey ? document.activeElement === r && (t.preventDefault(), i.focus()) : document.activeElement === i && (t.preventDefault(), r.focus());
 }
-function me(e, t) {
+function H(e, t) {
 	return {
 		base: (e.getAttribute(t) || "").split(/\s+/).filter(Boolean),
 		from: (e.getAttribute(`${t}-from`) || "").split(/\s+/).filter(Boolean),
@@ -774,10 +755,10 @@ function me(e, t) {
 function U(e, t) {
 	return e.hasAttribute(t) || e.hasAttribute(`${t}-from`) || e.hasAttribute(`${t}-to`);
 }
-function W() {
+function ue() {
 	return new Promise((e) => requestAnimationFrame(() => requestAnimationFrame(() => e())));
 }
-function he(e) {
+function W(e) {
 	return new Promise((t) => {
 		let n = getComputedStyle(e), r = (parseFloat(n.transitionDuration || "0") + parseFloat(n.transitionDelay || "0")) * 1e3;
 		if (r <= 0) {
@@ -790,61 +771,42 @@ function he(e) {
 		e.addEventListener("transitionend", a, { once: !0 }), setTimeout(a, r + 50);
 	});
 }
-function G(e, t) {
-	let { base: n, from: r } = me(e, t);
-	(n.length > 0 || r.length > 0) && e.classList.add(...n, ...r);
-}
-function ge(e, t) {
-	let { base: n, from: r, to: i } = me(e, t);
-	return n.length === 0 && r.length === 0 && i.length === 0 ? Promise.resolve() : W().then(() => (e.classList.remove(...r), e.classList.add(...i), he(e))).then(() => {
+function de(e, t) {
+	let { base: n, from: r, to: i } = H(e, t);
+	return n.length === 0 && r.length === 0 && i.length === 0 ? Promise.resolve() : ue().then(() => (e.classList.remove(...r), e.classList.add(...i), W(e))).then(() => {
 		e.classList.remove(...n, ...i);
 	});
 }
-function _e(e, t) {
-	let { base: n, from: r, to: i } = me(e, t);
-	return n.length === 0 && r.length === 0 && i.length === 0 ? Promise.resolve() : (e.classList.add(...n, ...r), W().then(() => (e.classList.remove(...r), e.classList.add(...i), he(e))));
+function G(e, t) {
+	let { base: n, from: r, to: i } = H(e, t);
+	return n.length === 0 && r.length === 0 && i.length === 0 ? Promise.resolve() : (e.classList.add(...n, ...r), ue().then(() => (e.classList.remove(...r), e.classList.add(...i), W(e))));
 }
-function ve(e, t) {
-	let { base: n, to: r } = me(e, t);
-	e.classList.remove(...n, ...r);
-}
-function K(e) {
+function et(e) {
 	let t = [];
 	return (U(e, "data-hui-flyout-enter") || U(e, "data-hui-flyout-leave")) && t.push(e), t.push(...Array.from(e.querySelectorAll("[data-hui-flyout-enter], [data-hui-flyout-leave]"))), t;
 }
-function q(e) {
+function tt(e) {
 	let t = e.getAttribute("data-hui-flyout-inline");
 	if (!t) return null;
 	let n = parseInt(t, 10);
 	return Number.isFinite(n) && n > 0 ? n : null;
 }
-function J(e) {
-	let t = q(e);
+function K(e) {
+	let t = tt(e);
 	return t !== null && window.innerWidth >= t;
 }
-var ye = {
+var q = {
 	left: "x",
 	right: "x",
 	top: "y",
 	bottom: "y"
-}, Y = {
+}, J = {
 	left: -1,
 	right: 1,
 	top: -1,
 	bottom: 1
 };
-function X(e) {
-	let t = e.getAttribute("data-hui-flyout-position");
-	return t === "left" || t === "top" || t === "bottom" ? t : "right";
-}
-function be(e) {
-	let t = e.getAttribute("data-hui-flyout-swipe");
-	return t === "open" || t === "close" || t === "both" ? t : null;
-}
-function xe(e, t) {
-	return t === "left" || t === "right" ? !0 : t === "bottom" ? e.scrollTop <= 0 : e.scrollTop + e.clientHeight >= e.scrollHeight - 1;
-}
-function Se(e, t, n) {
+function nt(e, t, n) {
 	switch (e) {
 		case "left": return {
 			inward: t,
@@ -864,7 +826,7 @@ function Se(e, t, n) {
 		};
 	}
 }
-function Ce(e, t, n, r) {
+function rt(e, t, n, r) {
 	switch (n) {
 		case "left": return e <= r;
 		case "right": return e >= window.innerWidth - r;
@@ -872,37 +834,43 @@ function Ce(e, t, n, r) {
 		case "bottom": return t >= window.innerHeight - r;
 	}
 }
-function we(e) {
+function Y(e) {
 	if (e.hasAttribute("data-hui-flyout-initialized")) return;
 	e.setAttribute("data-hui-flyout-initialized", "");
 	let t = null, n = !1, r = e.hasAttribute("data-hui-flyout-no-escape"), i = e.hasAttribute("data-hui-flyout-no-backdrop-close"), a = e.hasAttribute("data-hui-flyout-scroll-lock");
 	function o() {
-		J(e) && (e.open && e.close(), e.removeAttribute("data-hui-flyout-open"));
+		K(e) && (e.open && e.close(), e.removeAttribute("data-hui-flyout-open"));
 	}
 	function s() {
-		if (J(e) || e.open || n) return;
+		if (K(e) || e.open || n) return;
 		t = document.activeElement;
-		let r = K(e).filter((e) => U(e, "data-hui-flyout-enter"));
-		r.forEach((e) => G(e, "data-hui-flyout-enter")), e.showModal(), e.setAttribute("data-hui-flyout-open", ""), a && (document.body.style.overflow = "hidden");
-		let i = fe(e);
-		i.length > 0 && i[0].focus(), r.length > 0 && Promise.all(r.map((e) => ge(e, "data-hui-flyout-enter"))), e.dispatchEvent(new CustomEvent("hui:flyout:open", { bubbles: !0 }));
+		let r = et(e).filter((e) => U(e, "data-hui-flyout-enter"));
+		r.forEach((e) => function(e, t) {
+			let { base: n, from: r } = H(e, t);
+			(n.length > 0 || r.length > 0) && e.classList.add(...n, ...r);
+		}(e, "data-hui-flyout-enter")), e.showModal(), e.setAttribute("data-hui-flyout-open", ""), a && (document.body.style.overflow = "hidden");
+		let i = B(e);
+		i.length > 0 && i[0].focus(), r.length > 0 && Promise.all(r.map((e) => de(e, "data-hui-flyout-enter"))), e.dispatchEvent(new CustomEvent("hui:flyout:open", { bubbles: !0 }));
 	}
 	function c(r = {}) {
-		if (J(e) || !e.open || n) return;
-		let i = K(e), o = r.immediate ? [] : i.filter((e) => U(e, "data-hui-flyout-leave"));
+		if (K(e) || !e.open || n) return;
+		let i = et(e), o = r.immediate ? [] : i.filter((e) => U(e, "data-hui-flyout-leave"));
 		function s() {
 			e.close(), e.removeAttribute("data-hui-flyout-open"), a && (document.querySelector("dialog[data-hui-flyout][data-hui-flyout-scroll-lock][open]") || (document.body.style.overflow = "")), t && t.focus && t.focus(), t = null, n = !1, e.dispatchEvent(new CustomEvent("hui:flyout:close", { bubbles: !0 }));
 		}
 		if (o.length > 0) {
 			n = !0;
-			let e = o.map((e) => _e(e, "data-hui-flyout-leave"));
+			let e = o.map((e) => G(e, "data-hui-flyout-leave"));
 			Promise.all(e).then(() => {
-				s(), o.forEach((e) => ve(e, "data-hui-flyout-leave"));
+				s(), o.forEach((e) => function(e, t) {
+					let { base: n, to: r } = H(e, t);
+					e.classList.remove(...n, ...r);
+				}(e, "data-hui-flyout-leave"));
 			});
 		} else s();
 	}
 	e.addEventListener("keydown", (t) => {
-		pe(e, t);
+		V(e, t);
 	}), e.addEventListener("cancel", (e) => {
 		e.preventDefault(), r || c();
 	}), e.addEventListener("click", (t) => {
@@ -913,83 +881,89 @@ function we(e) {
 		e.target.closest("[data-hui-flyout-close]") && c();
 	});
 	let l = e.querySelector("[data-hui-flyout-title]"), u = e.querySelector("[data-hui-flyout-description]");
-	l && (l.id ||= `hui-flyout-title-${Ee()}`, e.setAttribute("aria-labelledby", l.id)), u && (u.id ||= `hui-flyout-desc-${Ee()}`, e.setAttribute("aria-describedby", u.id));
-	let d = q(e);
+	l && (l.id ||= `hui-flyout-title-${it()}`, e.setAttribute("aria-labelledby", l.id)), u && (u.id ||= `hui-flyout-desc-${it()}`, e.setAttribute("aria-describedby", u.id));
+	let d = tt(e);
 	d !== null && (window.matchMedia(`(min-width: ${d}px)`).addEventListener("change", o), o());
-	function f(t) {
-		let r = ye[t], i = Y[t];
-		Array.from(e.querySelectorAll("[data-hui-flyout-panel]")).forEach((a) => {
-			let o = 0, s = 0, l = 0, u = 0, d = 0, f = 0, p = !1, m = !1;
-			function h() {
-				p = !1, m = !1, u = 0, d = 0;
-			}
-			function g(e, t) {
-				a.style.transition = "transform 0.2s cubic-bezier(0.3, 0, 0.2, 1)", a.style.transform = e, he(a).then(() => {
-					t && t(), a.style.transition = "", a.style.transform = "";
-				});
-			}
-			a.addEventListener("touchstart", (t) => {
-				if (t.touches.length !== 1 || !e.open || J(e) || n) return;
-				let i = t.touches[0];
-				o = i.clientX, s = i.clientY, l = t.timeStamp, f = r === "x" ? a.getBoundingClientRect().width : a.getBoundingClientRect().height, h();
-			}, { passive: !0 }), a.addEventListener("touchmove", (n) => {
-				if (n.touches.length !== 1 || !e.open || J(e)) return;
-				let c = n.touches[0], f = r === "x" ? c.clientX - o : c.clientY - s, h = r === "x" ? c.clientY - s : c.clientX - o, g = f * i;
-				if (!p) {
-					if (Math.abs(f) < 8 && Math.abs(h) < 8) return;
-					p = !0, m = Math.abs(f) > Math.abs(h) && g > 0 && xe(a, t), m && (a.style.transition = "none");
+	let f = function(e) {
+		let t = e.getAttribute("data-hui-flyout-swipe");
+		return t === "open" || t === "close" || t === "both" ? t : null;
+	}(e);
+	if (f) {
+		let t = function(e) {
+			let t = e.getAttribute("data-hui-flyout-position");
+			return t === "left" || t === "top" || t === "bottom" ? t : "right";
+		}(e);
+		(f === "close" || f === "both") && function(t) {
+			let r = q[t], i = J[t];
+			Array.from(e.querySelectorAll("[data-hui-flyout-panel]")).forEach((a) => {
+				let o = 0, s = 0, l = 0, u = 0, d = 0, f = 0, p = !1, m = !1;
+				function h() {
+					p = !1, m = !1, u = 0, d = 0;
 				}
-				if (!m) return;
-				n.preventDefault();
-				let _ = Math.max(0, g), v = n.timeStamp - l;
-				v > 0 && (d = (_ - u) / v), u = _, l = n.timeStamp, a.style.transform = r === "x" ? `translateX(${i * _}px)` : `translateY(${i * _}px)`;
-			}, { passive: !1 });
-			function _() {
-				if (!m) {
-					h();
-					return;
+				function g(e, t) {
+					a.style.transition = "transform 0.2s cubic-bezier(0.3, 0, 0.2, 1)", a.style.transform = e, W(a).then(() => {
+						t && t(), a.style.transition = "", a.style.transform = "";
+					});
 				}
-				let e = f > 0 && u > f * .4 || d > .5;
-				h(), n = !0, e ? g(r === "x" ? `translateX(${i * 100}%)` : `translateY(${i * 100}%)`, () => {
-					n = !1, c({ immediate: !0 });
-				}) : g(r === "x" ? "translateX(0)" : "translateY(0)", () => {
-					n = !1;
-				});
-			}
-			a.addEventListener("touchend", _, { passive: !0 }), a.addEventListener("touchcancel", _, { passive: !0 });
-		});
-	}
-	function p(t) {
-		let r = !1, i = 0, a = 0;
-		document.addEventListener("touchstart", (o) => {
-			if (!e.isConnected || o.touches.length !== 1 || e.open || J(e) || n) return;
-			let s = o.touches[0];
-			Ce(s.clientX, s.clientY, t, 24) && (r = !0, i = s.clientX, a = s.clientY);
-		}, { passive: !0 }), document.addEventListener("touchmove", (e) => {
-			if (!r || e.touches.length !== 1) return;
-			let n = e.touches[0], { inward: o, cross: c } = Se(t, n.clientX - i, n.clientY - a);
-			o > 48 && o > Math.abs(c) && (r = !1, s());
-		}, { passive: !0 });
-		let o = () => {
-			r = !1;
-		};
-		document.addEventListener("touchend", o, { passive: !0 }), document.addEventListener("touchcancel", o, { passive: !0 });
-	}
-	let m = be(e);
-	if (m) {
-		let t = X(e);
-		(m === "close" || m === "both") && f(t), (m === "open" || m === "both") && p(t);
+				a.addEventListener("touchstart", (t) => {
+					if (t.touches.length !== 1 || !e.open || K(e) || n) return;
+					let i = t.touches[0];
+					o = i.clientX, s = i.clientY, l = t.timeStamp, f = r === "x" ? a.getBoundingClientRect().width : a.getBoundingClientRect().height, h();
+				}, { passive: !0 }), a.addEventListener("touchmove", (n) => {
+					if (n.touches.length !== 1 || !e.open || K(e)) return;
+					let c = n.touches[0], f = r === "x" ? c.clientX - o : c.clientY - s, h = r === "x" ? c.clientY - s : c.clientX - o, g = f * i;
+					if (!p) {
+						if (Math.abs(f) < 8 && Math.abs(h) < 8) return;
+						p = !0, (m = Math.abs(f) > Math.abs(h) && g > 0 && function(e, t) {
+							return t === "left" || t === "right" ? !0 : t === "bottom" ? e.scrollTop <= 0 : e.scrollTop + e.clientHeight >= e.scrollHeight - 1;
+						}(a, t)) && (a.style.transition = "none");
+					}
+					if (!m) return;
+					n.preventDefault();
+					let _ = Math.max(0, g), v = n.timeStamp - l;
+					v > 0 && (d = (_ - u) / v), u = _, l = n.timeStamp, a.style.transform = r === "x" ? `translateX(${i * _}px)` : `translateY(${i * _}px)`;
+				}, { passive: !1 });
+				function _() {
+					if (!m) {
+						h();
+						return;
+					}
+					let e = f > 0 && u > f * .4 || d > .5;
+					h(), n = !0, e ? g(r === "x" ? `translateX(${i * 100}%)` : `translateY(${i * 100}%)`, () => {
+						n = !1, c({ immediate: !0 });
+					}) : g(r === "x" ? "translateX(0)" : "translateY(0)", () => {
+						n = !1;
+					});
+				}
+				a.addEventListener("touchend", _, { passive: !0 }), a.addEventListener("touchcancel", _, { passive: !0 });
+			});
+		}(t), (f === "open" || f === "both") && function(t) {
+			let r = !1, i = 0, a = 0;
+			document.addEventListener("touchstart", (o) => {
+				if (!e.isConnected || o.touches.length !== 1 || e.open || K(e) || n) return;
+				let s = o.touches[0];
+				rt(s.clientX, s.clientY, t, 24) && (r = !0, i = s.clientX, a = s.clientY);
+			}, { passive: !0 }), document.addEventListener("touchmove", (e) => {
+				if (!r || e.touches.length !== 1) return;
+				let n = e.touches[0], { inward: o, cross: c } = nt(t, n.clientX - i, n.clientY - a);
+				o > 48 && o > Math.abs(c) && (r = !1, s());
+			}, { passive: !0 });
+			let o = () => {
+				r = !1;
+			};
+			document.addEventListener("touchend", o, { passive: !0 }), document.addEventListener("touchcancel", o, { passive: !0 });
+		}(t);
 	}
 	e._hui = {
 		open: s,
 		close: c
 	}, e.hasAttribute("data-hui-flyout-open") && (e.removeAttribute("data-hui-flyout-open"), s());
 }
-var Te = 0;
-function Ee() {
-	return `hui-${++Te}-${Date.now()}`;
+var X = 0;
+function it() {
+	return `hui-${++X}-${Date.now()}`;
 }
-function De(e) {
+function at(e) {
 	Array.from(e.querySelectorAll("[data-hui-flyout-trigger]")).forEach((e) => {
 		e.hasAttribute("data-hui-flyout-trigger-bound") || (e.setAttribute("data-hui-flyout-trigger-bound", ""), e.addEventListener("click", () => {
 			let t = e.getAttribute("data-hui-flyout-trigger");
@@ -999,18 +973,18 @@ function De(e) {
 		}));
 	});
 }
-function Oe(e = document) {
-	Array.from(e.querySelectorAll("[data-hui-flyout]")).forEach(we), De(e);
+function ot(e = document) {
+	Array.from(e.querySelectorAll("[data-hui-flyout]")).forEach(Y), at(e);
 }
-typeof window < "u" && typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => Oe()) : Oe());
+typeof window < "u" && typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => ot()) : ot());
 // resources/js/range-slider/range-slider.ts
 function Z(e, t, n) {
 	return Math.min(Math.max(e, t), n);
 }
-function ke(e, t, n) {
+function st(e, t, n) {
 	return n === t ? 0 : (e - t) / (n - t) * 100;
 }
-function Ae(e = document) {
+function ct(e = document) {
 	Array.from(e.querySelectorAll("[data-hui-range-slider]")).forEach((e) => {
 		let t = e.querySelector("[data-hui-range-slider-track]") || e, n = e.querySelector("[data-hui-range-slider-track-value]"), r = e.querySelector("input.hui-range-slider-thumb[data-hui-range-slider-thumb=\"min\"]"), i = e.querySelector("input.hui-range-slider-thumb[data-hui-range-slider-thumb=\"max\"]"), a = !!i, o = [r, i].filter(Boolean), s = Array.from(e.querySelectorAll("[data-hui-range-slider-value=\"min\"]")), c = Array.from(e.querySelectorAll("[data-hui-range-slider-value=\"max\"]")), l = s.filter((e) => e instanceof HTMLInputElement), u = c.filter((e) => e instanceof HTMLInputElement), d = s.filter((e) => !(e instanceof HTMLInputElement)), f = c.filter((e) => !(e instanceof HTMLInputElement));
 		if (!r && !i) return;
@@ -1039,10 +1013,10 @@ function Ae(e = document) {
 				e.textContent !== t && (e.textContent = t);
 			}), n) {
 				if (a) {
-					let e = ke(t, p, m), r = ke(o, p, m);
+					let e = st(t, p, m), r = st(o, p, m);
 					n.style.left = `${e}%`, n.style.width = `${Math.max(0, r - e)}%`;
 				} else {
-					let e = ke(t, p, m);
+					let e = st(t, p, m);
 					n.style.left = `${e}%`, n.style.width = `${Math.max(0, 100 - e)}%`;
 				}
 			}
@@ -1076,7 +1050,7 @@ function Ae(e = document) {
 		}
 		function y(e) {
 			if ((!r || r.disabled) && (!i || i.disabled)) return;
-			let n = t.getBoundingClientRect(), o = Z((e - n.left) / n.width, 0, 1), s = p + o * (m - p), c = Math.round((s - p) / (h || 1)) * (h || 1) + p, l = Number(r?.value ?? p), u = a ? Number(i.value) : m, d = Math.abs(c - l), f = a ? Math.abs(c - u) : Infinity, g = "min";
+			let n = t.getBoundingClientRect(), o = Z((e - n.left) / n.width, 0, 1), s = p + o * (m - p), c = Math.round((s - p) / (h || 1)) * (h || 1) + p, l = Number(r?.value ?? p), u = a ? Number(i.value) : m, d = Math.abs(c - l), f = a ? Math.abs(c - u) : 1e400, g = "min";
 			if (a && !i.disabled && (g = r && !r.disabled ? f === d ? c > (l + u) / 2 ? "max" : "min" : f < d ? "max" : "min" : "max"), g === "min" && r) {
 				let e = Z(c, p, a ? Number(i.value) : m);
 				String(e) === r.value ? _("min") : (r.value = String(e), r.dispatchEvent(new Event("input", { bubbles: !0 })), r.dispatchEvent(new Event("change", { bubbles: !0 })));
@@ -1085,42 +1059,41 @@ function Ae(e = document) {
 				String(e) === i.value ? _("max") : (i.value = String(e), i.dispatchEvent(new Event("input", { bubbles: !0 })), i.dispatchEvent(new Event("change", { bubbles: !0 })));
 			}
 		}
-		function b(e) {
-			let t = 0, n = !1, r = null, i = (e) => {
-				(r === null || e.pointerId === r) && Math.abs(e.clientX - t) > 4 && (n = !0);
-			}, a = (e) => {
-				(r === null || e.pointerId === r) && (window.removeEventListener("pointermove", i, !0), window.removeEventListener("pointerup", a, !0), window.removeEventListener("pointercancel", a, !0), n || (y(e.clientX), e.preventDefault(), e.stopPropagation()), n = !1, r = null);
+		{
+			let e = t, n = 0, r = !1, i = null, a = (e) => {
+				(i === null || e.pointerId === i) && Math.abs(e.clientX - n) > 4 && (r = !0);
+			}, o = (e) => {
+				(i === null || e.pointerId === i) && (window.removeEventListener("pointermove", a, !0), window.removeEventListener("pointerup", o, !0), window.removeEventListener("pointercancel", o, !0), r || (y(e.clientX), e.preventDefault(), e.stopPropagation()), r = !1, i = null);
 			};
 			e.addEventListener("pointerdown", (e) => {
-				t = e.clientX, n = !1, r = e.pointerId, window.addEventListener("pointermove", i, !0), window.addEventListener("pointerup", a, !0), window.addEventListener("pointercancel", a, !0);
+				n = e.clientX, r = !1, i = e.pointerId, window.addEventListener("pointermove", a, !0), window.addEventListener("pointerup", o, !0), window.addEventListener("pointercancel", o, !0);
 			}, !0);
-			let o = 0, s = !1, c = (e) => {
-				Math.abs(e.clientX - o) > 4 && (s = !0);
-			}, l = (e) => {
-				window.removeEventListener("mousemove", c, !0), window.removeEventListener("mouseup", l, !0), s || (y(e.clientX), e.preventDefault(), e.stopPropagation()), s = !1;
+			let s = 0, c = !1, l = (e) => {
+				Math.abs(e.clientX - s) > 4 && (c = !0);
+			}, u = (e) => {
+				window.removeEventListener("mousemove", l, !0), window.removeEventListener("mouseup", u, !0), c || (y(e.clientX), e.preventDefault(), e.stopPropagation()), c = !1;
 			};
 			e.addEventListener("mousedown", (e) => {
-				o = e.clientX, s = !1, window.addEventListener("mousemove", c, !0), window.addEventListener("mouseup", l, !0);
+				s = e.clientX, c = !1, window.addEventListener("mousemove", l, !0), window.addEventListener("mouseup", u, !0);
 			}, !0);
 		}
-		b(t);
-		let x = new MutationObserver(() => g());
-		o.forEach((e) => x.observe(e, {
+		let b = new MutationObserver(() => g());
+		o.forEach((e) => b.observe(e, {
 			attributes: !0,
 			attributeFilter: ["disabled"]
 		})), g(), _("init");
 	});
 }
-typeof window < "u" && typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => Ae()) : Ae());
+typeof window < "u" && typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => ct()) : ct());
 // resources/js/tabs/tabs.ts
 function Q(e, t) {
 	return e.hasAttribute(t);
 }
-function je(e) {
+function lt(e) {
 	for (let t = 0; t < e.length; t++) if (!Q(e[t], "data-disabled")) return t;
 	return 0;
 }
-function Me(e = document) {
+function ut(e = document) {
 	Array.from(e.querySelectorAll("[data-hui-tabs]")).forEach((e) => {
 		let t = e.querySelector("[data-hui-tablist]") || e, n = Array.from(e.querySelectorAll("[data-hui-tab]")), r = Array.from(e.querySelectorAll("[data-hui-tabpanel]"));
 		if (!n.length || !r.length) return;
@@ -1137,7 +1110,12 @@ function Me(e = document) {
 			let t = n[e], i = r[e];
 			t.setAttribute("role", "tab"), i.setAttribute("role", "tabpanel"), t.setAttribute("aria-controls", i.id), i.setAttribute("aria-labelledby", t.id);
 		}
-		function s() {
+		function s(e, t) {
+			let r = e;
+			for (let e = 0; e < o; e++) if (r = (r + t + o) % o, !Q(n[r], "data-disabled")) return r;
+			return e;
+		}
+		let c = Math.max(0, Math.min(function() {
 			let t = e.getAttribute("data-hui-tabs-initial-index");
 			if (t !== null) {
 				let e = parseInt(t, 10);
@@ -1147,57 +1125,51 @@ function Me(e = document) {
 				let t = n[e], i = r[e];
 				if (Q(t, "data-active") || Q(i, "data-active")) return e;
 			}
-			return je(n);
-		}
-		function c(e, t) {
-			let r = e;
-			for (let e = 0; e < o; e++) if (r = (r + t + o) % o, !Q(n[r], "data-disabled")) return r;
-			return e;
-		}
-		let l = Math.max(0, Math.min(s(), o - 1));
-		Q(n[l], "data-disabled") && (l = je(n));
-		let u = !1;
-		function d(e, t, n) {
+			return lt(n);
+		}(), o - 1));
+		Q(n[c], "data-disabled") && (c = lt(n));
+		let l = !1;
+		function u(e, t, n) {
 			let r = e.hasAttribute(t);
 			n && !r && e.setAttribute(t, ""), !n && r && e.removeAttribute(t);
 		}
-		function f(e, t, n) {
+		function d(e, t, n) {
 			e.getAttribute(t) !== n && e.setAttribute(t, n);
 		}
-		function p(e = !1) {
-			u = !0;
+		function f(e = !1) {
+			l = !0;
 			for (let e = 0; e < o; e++) {
-				let t = e === l, i = n[e], a = r[e];
-				f(i, "aria-selected", t ? "true" : "false"), i.tabIndex = t && !Q(i, "data-disabled") ? 0 : -1, d(i, "data-active", t), d(a, "data-active", t), d(a, "hidden", !t);
+				let t = e === c, i = n[e], a = r[e];
+				d(i, "aria-selected", t ? "true" : "false"), i.tabIndex = t && !Q(i, "data-disabled") ? 0 : -1, u(i, "data-active", t), u(a, "data-active", t), u(a, "hidden", !t);
 			}
-			e && n[l].focus(), u = !1;
+			e && n[c].focus(), l = !1;
 		}
-		function m(e, t = !1) {
-			e < 0 || e >= o || Q(n[e], "data-disabled") || (e === l ? t && n[l].focus() : (l = e, p(t)));
+		function p(e, t = !1) {
+			e < 0 || e >= o || Q(n[e], "data-disabled") || (e === c ? t && n[c].focus() : (c = e, f(t)));
 		}
 		n.forEach((e, t) => {
 			e.addEventListener("click", (n) => {
-				Q(e, "data-disabled") ? n.preventDefault() : m(t, !0);
+				Q(e, "data-disabled") ? n.preventDefault() : p(t, !0);
 			});
 		}), t.addEventListener("keydown", (e) => {
 			let t = e.key, r = !1;
-			i ? (t === "ArrowUp" && (m(c(l, -1), !0), r = !0), t === "ArrowDown" && (m(c(l, 1), !0), r = !0)) : (t === "ArrowLeft" && (m(c(l, -1), !0), r = !0), t === "ArrowRight" && (m(c(l, 1), !0), r = !0)), t === "Home" && (m(je(n), !0), r = !0), t === "End" && (m((() => {
+			i ? (t === "ArrowUp" && (p(s(c, -1), !0), r = !0), t === "ArrowDown" && (p(s(c, 1), !0), r = !0)) : (t === "ArrowLeft" && (p(s(c, -1), !0), r = !0), t === "ArrowRight" && (p(s(c, 1), !0), r = !0)), t === "Home" && (p(lt(n), !0), r = !0), t === "End" && (p((() => {
 				for (let e = o - 1; e >= 0; e--) if (!Q(n[e], "data-disabled")) return e;
-				return l;
-			})(), !0), r = !0), (t === "Enter" || t === " ") && (m(l, !0), r = !0), r && (e.preventDefault(), e.stopPropagation());
+				return c;
+			})(), !0), r = !0), (t === "Enter" || t === " ") && (p(c, !0), r = !0), r && (e.preventDefault(), e.stopPropagation());
 		});
 		try {
 			let e = new MutationObserver((e) => {
-				if (u) return;
+				if (l) return;
 				let t = !1;
 				for (let n of e) n.type === "attributes" && (n.attributeName === "data-disabled" || n.attributeName === "data-active") && (t = !0);
 				if (t) {
-					if (Q(n[l], "data-disabled")) l = je(n);
-					else for (let e = 0; e < o; e++) if (e !== l && Q(n[e], "data-active")) {
-						l = e;
+					if (Q(n[c], "data-disabled")) c = lt(n);
+					else for (let e = 0; e < o; e++) if (e !== c && Q(n[e], "data-active")) {
+						c = e;
 						break;
 					}
-					p(!1);
+					f(!1);
 				}
 			});
 			n.forEach((t) => e.observe(t, {
@@ -1205,12 +1177,12 @@ function Me(e = document) {
 				attributeFilter: ["data-disabled", "data-active"]
 			}));
 		} catch {}
-		p(!1);
+		f(!1);
 	});
 }
-typeof window < "u" && typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => Me()) : Me());
+typeof window < "u" && typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => ut()) : ut());
 // resources/js/toggle/toggle.ts
-function Ne(e = document) {
+function dt(e = document) {
 	Array.from(e.querySelectorAll("[data-hui-toggle]")).forEach((e) => {
 		let t = e.querySelector(".hui-toggle-input") || void 0, n = e.querySelector(".hui-toggle-thumb") || void 0, r = () => e.getAttribute("aria-disabled") === "true", i = (t) => {
 			let r = t ? "true" : "false";
@@ -1218,34 +1190,33 @@ function Ne(e = document) {
 		}, a = () => e.getAttribute("aria-checked") === "true";
 		i(t ? !!t.checked : a()), n && n.setAttribute("aria-disabled", r() ? "true" : "false");
 		function o(e) {
-			t && t.checked !== e && (t.checked = e, t.dispatchEvent(new Event("input", { bubbles: !0 })), t.dispatchEvent(new Event("change", { bubbles: !0 })));
+			i(e), function(e) {
+				t && t.checked !== e && (t.checked = e, t.dispatchEvent(new Event("input", { bubbles: !0 })), t.dispatchEvent(new Event("change", { bubbles: !0 })));
+			}(e);
 		}
-		function s(e) {
-			i(e), o(e);
-		}
-		function c() {
-			r() || s(!a());
+		function s() {
+			r() || o(!a());
 		}
 		e.addEventListener("click", (e) => {
-			r() || c();
+			r() || s();
 		}), e.addEventListener("keydown", (e) => {
 			if (r()) return;
 			let t = e.key;
-			(t === " " || t === "Spacebar" || t === "Enter") && (e.preventDefault(), !e.repeat && c());
-		}), t && (t.addEventListener("change", () => s(!!t.checked)), new MutationObserver(() => {
-			e.setAttribute("aria-disabled", t.disabled ? "true" : "false"), e.tabIndex = t.disabled ? -1 : 0, n && n.setAttribute("aria-disabled", t.disabled ? "true" : "false"), s(!!t.checked);
+			(t === " " || t === "Spacebar" || t === "Enter") && (e.preventDefault(), e.repeat || s());
+		}), t && (t.addEventListener("change", () => o(!!t.checked)), new MutationObserver(() => {
+			e.setAttribute("aria-disabled", t.disabled ? "true" : "false"), e.tabIndex = t.disabled ? -1 : 0, n && n.setAttribute("aria-disabled", t.disabled ? "true" : "false"), o(!!t.checked);
 		}).observe(t, {
 			attributes: !0,
 			attributeFilter: ["disabled", "checked"]
 		}));
 	});
 }
-typeof window < "u" && typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => Ne()) : Ne());
+typeof window < "u" && typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => dt()) : dt());
 // resources/js/tooltip/tooltip.ts
 function $(e, t, n) {
 	return Math.min(Math.max(e, t), n);
 }
-function Pe(e = document) {
+function en(e = document) {
 	Array.from(e.querySelectorAll("[data-hui-tooltip]")).forEach((e) => {
 		let t = e.querySelector("[data-hui-tooltip-content]");
 		if (!t || t === null) return;
@@ -1286,7 +1257,7 @@ function Pe(e = document) {
 				c,
 				v[c],
 				...y
-			], x = null;
+			], x = null, S, C;
 			for (let e of b) if (e === "top" && m || e === "bottom" && h || e === "left" && g || e === "right" && _) {
 				x = e;
 				break;
@@ -1305,7 +1276,6 @@ function Pe(e = document) {
 					"right"
 				].reduce((t, n) => e[n] > e[t] ? n : t, "top");
 			}
-			let S, C;
 			if (x === "top" ? (C = i.top - o - 8, S = i.left + i.width / 2 - a / 2, C = $(C, 8, Math.max(8, r - 8 - o)), S = $(S, 8, Math.max(8, n - 8 - a))) : x === "bottom" ? (C = i.bottom + 8, S = i.left + i.width / 2 - a / 2, C = $(C, 8, Math.max(8, r - 8 - o)), S = $(S, 8, Math.max(8, n - 8 - a))) : x === "left" ? (S = i.left - a - 8, C = i.top + i.height / 2 - o / 2, S = $(S, 8, Math.max(8, n - 8 - a)), C = $(C, 8, Math.max(8, r - 8 - o))) : (S = i.right + 8, C = i.top + i.height / 2 - o / 2, S = $(S, 8, Math.max(8, n - 8 - a)), C = $(C, 8, Math.max(8, r - 8 - o))), t.style.left = `${Math.round(S)}px`, t.style.top = `${Math.round(C)}px`, t.setAttribute("data-placement", x), x === "top" || x === "bottom") {
 				let e = $(i.left + i.width / 2 - S, 6, Math.max(6, a - 6));
 				t.style.setProperty("--hui-tooltip-arrow-x", `${Math.round(e)}px`), t.style.removeProperty("--hui-tooltip-arrow-y");
@@ -1333,18 +1303,15 @@ function Pe(e = document) {
 		function h() {
 			n && u();
 		}
-		function g() {
-			i !== null && window.clearTimeout(i), i = window.setTimeout(() => {
+		function g(e) {
+			(a = e.pointerType === "touch") || (r = !0, i !== null && (window.clearTimeout(i), i = null), d());
+		}
+		function _() {
+			a || (r = !1, i !== null && window.clearTimeout(i), i = window.setTimeout(() => {
 				r || f();
-			}, 60);
+			}, 60));
 		}
-		function _(e) {
-			a = e.pointerType === "touch", !a && (r = !0, i !== null && (window.clearTimeout(i), i = null), d());
-		}
-		function v() {
-			a || (r = !1, g());
-		}
-		e.addEventListener("pointerenter", _), e.addEventListener("pointerleave", v), t.addEventListener("pointerenter", _), t.addEventListener("pointerleave", v), e.addEventListener("focusin", () => d()), e.addEventListener("focusout", () => {
+		e.addEventListener("pointerenter", g), e.addEventListener("pointerleave", _), t.addEventListener("pointerenter", g), t.addEventListener("pointerleave", _), e.addEventListener("focusin", () => d()), e.addEventListener("focusout", () => {
 			setTimeout(() => {
 				let t = document.activeElement;
 				t && e.contains(t) || f();
@@ -1364,9 +1331,9 @@ function Pe(e = document) {
 		} catch {}
 	});
 }
-typeof window < "u" && typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => Pe()) : Pe());
+typeof window < "u" && typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => en()) : en());
 // resources/js/hui.ts
-function Fe(...e) {
+function tn(...e) {
 	return e.filter(Boolean).join(" ");
 }
-export { x as closeCombobox, Fe as cn, S as getComboboxValue, b as openCombobox, ee as registerComboboxes, C as setComboboxValue };
+export { v as closeCombobox, tn as cn, y as getComboboxValue, _ as openCombobox, x as registerComboboxes, b as setComboboxValue };
