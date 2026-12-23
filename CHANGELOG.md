@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.7.5](https://github.com/schaefersoft/laravel-headless-ui/compare/v1.7.4...v1.7.5) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** bump vite to 8.4.5 ([1a9dd64](https://github.com/schaefersoft/laravel-headless-ui/commit/1a9dd64c7a1a705807af026f524ed457d904687d))
+* **deps:** bump ws to 8.23.4 ([dffb3e5](https://github.com/schaefersoft/laravel-headless-ui/commit/dffb3e54a617f5b7a3f67769d12a23385f11cb57))
+* **deps:** patch vite and ws vulnerabilities ([108514f](https://github.com/schaefersoft/laravel-headless-ui/commit/108514fe9133642b82b89085cad03dd986ab83db))
+
 ## [1.7.4](https://github.com/schaefersoft/laravel-headless-ui/compare/v1.7.3...v1.7.4) (2026-10-28)
 
 
